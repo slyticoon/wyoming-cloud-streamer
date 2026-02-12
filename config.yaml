@@ -22,10 +22,12 @@ arch:
 
 schema:
   gcp_credentials_path: str?
-  openai_model: str? 
+  openai_model: str?
   openai_api_key: password?
+  openai_tts_instructions: str?
 
 options:
   gcp_credentials_path: "/config/SERVICE_ACCOUNT.json"
   openai_model: "gpt-4o-mini-tts"
   openai_api_key: ""
+  openai_tts_instructions: ""
