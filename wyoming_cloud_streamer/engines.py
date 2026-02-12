@@ -85,6 +85,13 @@ class OpenAITTSEngine(BaseTTSEngine):
         # Resolve model precedence: ENV > default
         model = os.getenv("OPENAI_TTS_MODEL") or self.default_model
 
+        # Read TTS instructions: ENV > cli_args > empty
+        instructions = (
+            os.getenv("OPENAI_TTS_INSTRUCTIONS")
+            or getattr(cli_args, "openai_tts_instructions", "")
+            or ""
+        )
+
         # WAV header parsing state
         got_header = False
         header_buf = b""
@@ -107,11 +114,18 @@ class OpenAITTSEngine(BaseTTSEngine):
             data_offset = 44
             return (True, data_offset, sr, ch, (bits // 8) if bits else None)
 
-        # Start streaming; no 'format'/'sample_rate' kwargs here
-        with client.audio.speech.with_streaming_response.create(
+        # Build API call kwargs
+        create_kwargs = dict(
             model=model,
             voice=voice,
             input=text,
+        )
+        if instructions:
+            create_kwargs["instructions"] = instructions
+
+        # Start streaming; no 'format'/'sample_rate' kwargs here
+        with client.audio.speech.with_streaming_response.create(
+            **create_kwargs
         ) as resp:
             # We'll emit ('format', ...) once we know the real numbers
             for chunk in resp.iter_bytes():
