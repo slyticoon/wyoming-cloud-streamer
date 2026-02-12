@@ -24,7 +24,7 @@ schema:
   gcp_credentials_path: str?
   openai_model: str?
   openai_api_key: password?
-  openai_tts_instructions: str?
+  openai_tts_instructions: text?
 
 options:
   gcp_credentials_path: "/config/SERVICE_ACCOUNT.json"
